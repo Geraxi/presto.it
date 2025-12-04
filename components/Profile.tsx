@@ -1,6 +1,7 @@
 import { i18n } from '../hooks/useI18n.js';
+import type { AppActions, AppState } from '../types.js';
 
-export const renderProfile = (state, actions) => {
+export const renderProfile = (state: AppState, actions: AppActions): HTMLDivElement => {
   const { currentUser, ads, stores } = state;
   const { setView, deleteAccount } = actions;
 

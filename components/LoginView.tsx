@@ -1,6 +1,7 @@
 import { i18n } from '../hooks/useI18n.js';
+import type { AppActions, AppState } from '../types.js';
 
-export const renderLoginView = (state, actions) => {
+export const renderLoginView = (_state: AppState, actions: AppActions): HTMLDivElement => {
   const { login, setView } = actions;
   const div = document.createElement('div');
   div.className = 'container text-center py-5';

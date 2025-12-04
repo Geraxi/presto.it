@@ -1,6 +1,6 @@
 import { i18n } from '../hooks/useI18n.js';
 import { renderAdCard } from './AdCard.js';
-import type { AdStatus } from '../types.js';
+import type { AdStatus, AppActions, AppState } from '../types.js';
 
 // Helper to ensure Bootstrap is ready before use. It polls for the Modal
 // component to become available, providing a robust way to handle script loading delays.
@@ -33,7 +33,7 @@ const onBootstrapReady = (callback: () => void) => {
   }, 50);
 };
 
-export const renderProfileView = (state, actions) => {
+export const renderProfileView = (state: AppState, actions: AppActions): HTMLDivElement => {
     const { currentUser, ads, view } = state;
     const { setView, logout } = actions;
 

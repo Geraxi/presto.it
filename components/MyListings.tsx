@@ -1,10 +1,10 @@
 import { i18n } from '../hooks/useI18n.js';
 import { CategoryIcon } from './ui/Icons.js';
-import { renderAdCard } from './AdCard.js';
+import type { Ad, AppActions, AppState } from '../types.js';
 
 const PLACEHOLDER_IMG = '/images/placeholder.svg';
 
-const imageFromTitle = (titleObj) => {
+const imageFromTitle = (titleObj: Ad['title']): string | null => {
   const title = i18n.tContent(titleObj).toLowerCase();
   if (title.includes('iphone')) return '/images/iphone-15-pro.png';
   if (title.includes('divano') || title.includes('sofa') || title.includes('vintage')) return '/images/vintage-sofa.png';
@@ -17,7 +17,7 @@ const imageFromTitle = (titleObj) => {
   return null;
 };
 
-export const renderMyListings = (state, actions) => {
+export const renderMyListings = (state: AppState, actions: AppActions): HTMLDivElement => {
   const { currentUser, ads } = state;
   const { setView, deleteAd } = actions;
 
@@ -132,7 +132,10 @@ export const renderMyListings = (state, actions) => {
       <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4" id="ads-${status}"></div>
     `;
 
-    const adsContainer = section.querySelector(`#ads-${status}`)!;
+    const adsContainer = section.querySelector<HTMLDivElement>(`#ads-${status}`);
+    if (!adsContainer) {
+      return;
+    }
     
     statusAds.forEach(ad => {
       const card = document.createElement('div');

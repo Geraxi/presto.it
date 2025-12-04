@@ -1,6 +1,7 @@
 import { i18n } from '../hooks/useI18n.js';
+import type { AppActions, AppState } from '../types.js';
 
-export const renderWorkWithUs = (state, actions) => {
+export const renderWorkWithUs = (state: AppState, actions: AppActions): HTMLDivElement => {
   const { currentUser } = state;
   const container = document.createElement('div');
   container.className = 'container py-5';
