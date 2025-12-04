@@ -8,7 +8,20 @@ export const renderBasket = (state, actions) => {
   const container = document.createElement('div');
   container.className = 'container my-5';
 
-  if (basket.length === 0) {
+  const basketItems = basket
+    .map(item => {
+      const ad = ads.find(a => a.id === item.adId);
+      return { ...item, ad };
+    })
+    .filter(item => item.ad);
+
+  // Automatically purge stale basket entries pointing to removed ads
+  const invalidItems = basket.filter(item => !ads.some(ad => ad.id === item.adId));
+  if (invalidItems.length > 0) {
+    invalidItems.forEach(item => removeFromBasket(item.adId));
+  }
+
+  if (basketItems.length === 0) {
     container.innerHTML = `
       <div class="text-center py-5">
         <i class="bi bi-cart-x" style="font-size: 4rem; color: var(--bs-secondary);"></i>
@@ -25,15 +38,10 @@ export const renderBasket = (state, actions) => {
     return container;
   }
 
-  // Calculate totals
-  const basketItems = basket.map(item => {
-    const ad = ads.find(a => a.id === item.adId);
-    return { ...item, ad };
-  }).filter(item => item.ad);
-
   const subtotal = basketItems.reduce((sum, item) => {
     return sum + (item.ad!.price * item.quantity);
   }, 0);
+  const totalItems = basketItems.reduce((sum, item) => sum + item.quantity, 0);
 
   container.innerHTML = `
     <div class="row">
@@ -61,7 +69,7 @@ export const renderBasket = (state, actions) => {
             </div>
             <div class="d-flex justify-content-between mb-3">
               <span class="text-muted">${i18n.t('total_items')}</span>
-              <span class="fw-semibold">${basket.reduce((sum, item) => sum + item.quantity, 0)}</span>
+              <span class="fw-semibold">${totalItems}</span>
             </div>
             <hr>
             <div class="d-flex justify-content-between mb-4">
