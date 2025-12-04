@@ -1,6 +1,7 @@
 import { i18n } from '../hooks/useI18n.js';
+import type { AppState, AppActions } from '../appTypes.js';
 
-export const renderWorkWithUs = (state, actions) => {
+export const renderWorkWithUs = (state: AppState, actions: AppActions): HTMLElement => {
   const { currentUser } = state;
   const container = document.createElement('div');
   container.className = 'container py-5';
@@ -87,7 +88,7 @@ export const renderWorkWithUs = (state, actions) => {
   `;
 
   // Fix: Add type assertion to resolve 'onsubmit' property error.
-  card.querySelector<HTMLFormElement>('#work-form')!.onsubmit = (e) => {
+  card.querySelector<HTMLFormElement>('#work-form')!.onsubmit = (e: SubmitEvent) => {
     e.preventDefault();
     const { becomeRevisor, setView } = actions;
     

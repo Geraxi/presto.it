@@ -1,6 +1,7 @@
 import { i18n } from '../hooks/useI18n.js';
+import type { AppState, AppActions } from '../appTypes.js';
 
-export const renderRegisterView = (state, actions) => {
+export const renderRegisterView = (state: AppState, actions: AppActions): HTMLElement => {
   const { register, setView } = actions;
   const { users } = state;
   
@@ -30,7 +31,7 @@ export const renderRegisterView = (state, actions) => {
   `;
 
   const form = div.querySelector<HTMLFormElement>('#register-form')!;
-  form.onsubmit = (e) => {
+  form.onsubmit = (e: SubmitEvent) => {
     e.preventDefault();
     const name = (div.querySelector('#name') as HTMLInputElement).value;
     const email = (div.querySelector('#email') as HTMLInputElement).value;

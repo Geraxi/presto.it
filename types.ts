@@ -60,11 +60,13 @@ export type View =
   | { name: 'work_with_us' }
   | { name: 'become_seller' }
   | { name: 'store_detail'; storeId: number }
-  | { name: 'profile' }
+  | { name: 'profile'; initialTab?: 'approved' | 'pending' | 'rejected' }
   | { name: 'my_listings' }
   | { name: 'manage_store' }
   | { name: 'basket' }
-  | { name: 'checkout' };
+  | { name: 'checkout' }
+  | { name: 'login' }
+  | { name: 'register' };
 
 export type ImageAnalysisResult = {
   safe: boolean;

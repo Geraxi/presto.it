@@ -1,6 +1,7 @@
 import { i18n } from '../hooks/useI18n.js';
+import type { AppState, AppActions } from '../appTypes.js';
 
-export const renderLoginView = (state, actions) => {
+export const renderLoginView = (state: AppState, actions: AppActions): HTMLElement => {
   const { login, setView } = actions;
   const div = document.createElement('div');
   div.className = 'container text-center py-5';
@@ -22,7 +23,7 @@ export const renderLoginView = (state, actions) => {
   `;
   
   const form = div.querySelector<HTMLFormElement>('#login-form')!;
-  form.onsubmit = (e) => {
+  form.onsubmit = (e: SubmitEvent) => {
       e.preventDefault();
       const email = (div.querySelector('#email') as HTMLInputElement).value;
       const password = (div.querySelector('#password') as HTMLInputElement).value;

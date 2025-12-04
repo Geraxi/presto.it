@@ -1,10 +1,12 @@
 import { i18n } from '../hooks/useI18n.js';
 import { analyzeImageSafety, watermarkImage, analyzeAdText } from '../services/geminiService.js';
 import { Spinner } from './ui/Spinner.js';
+import type { AppState, AppActions } from '../appTypes.js';
+import type { Ad } from '../types.js';
 
 const PLACEHOLDER_IMG = '/images/placeholder.svg';
 
-const renderAdReviewCard = (ad, state, actions) => {
+const renderAdReviewCard = (ad: Ad, state: AppState, actions: AppActions): HTMLDivElement => {
   const { users, currentUser } = state;
   const { updateAd } = actions;
   const user = users.find(u => u.id === ad.userId);
@@ -154,7 +156,7 @@ const renderAdReviewCard = (ad, state, actions) => {
 };
 
 
-export const renderRevisorDashboard = (state, actions) => {
+export const renderRevisorDashboard = (state: AppState, actions: AppActions): HTMLElement => {
   const { ads, currentUser } = state;
   const { setView } = actions;
   

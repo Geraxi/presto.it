@@ -1,8 +1,9 @@
 import { LANGUAGES, CATEGORY_KEYS } from '../constants.js';
 import { i18n } from '../hooks/useI18n.js';
 import { SiteLogoIcon, SearchIcon } from './ui/Icons.js';
+import type { AppState, AppActions } from '../appTypes.js';
 
-export const renderHeader = (state, actions) => {
+export const renderHeader = (state: AppState, actions: AppActions): HTMLElement => {
   const { currentUser, language, searchTerm, selectedCategory, basket } = state;
   const { setView, setLanguage, logout, openLogin, setSearchTerm, setSelectedCategory } = actions;
   
