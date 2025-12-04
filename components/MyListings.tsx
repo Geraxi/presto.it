@@ -1,10 +1,10 @@
-import { i18n } from '../hooks/useI18n.js';
-import { CategoryIcon } from './ui/Icons.js';
-import { renderAdCard } from './AdCard.js';
+import { i18n } from '../hooks/useI18n';
+import { CategoryIcon } from './ui/Icons';
+import type { Ad, AppActions, AppState } from '../types';
 
 const PLACEHOLDER_IMG = '/images/placeholder.svg';
 
-const imageFromTitle = (titleObj) => {
+const imageFromTitle = (titleObj: Ad['title']) => {
   const title = i18n.tContent(titleObj).toLowerCase();
   if (title.includes('iphone')) return '/images/iphone-15-pro.png';
   if (title.includes('divano') || title.includes('sofa') || title.includes('vintage')) return '/images/vintage-sofa.png';
@@ -17,7 +17,7 @@ const imageFromTitle = (titleObj) => {
   return null;
 };
 
-export const renderMyListings = (state, actions) => {
+export const renderMyListings = (state: AppState, actions: AppActions): HTMLElement => {
   const { currentUser, ads } = state;
   const { setView, deleteAd } = actions;
 
@@ -86,9 +86,12 @@ export const renderMyListings = (state, actions) => {
     </div>
   `;
 
-  header.querySelector<HTMLButtonElement>('#create-new-ad-btn')!.onclick = () => {
-    setView({ name: 'create_ad' });
-  };
+  const createNewAdBtn = header.querySelector<HTMLButtonElement>('#create-new-ad-btn');
+  if (createNewAdBtn) {
+    createNewAdBtn.onclick = () => {
+      setView({ name: 'create_ad' });
+    };
+  }
 
   container.appendChild(header);
 
@@ -105,9 +108,12 @@ export const renderMyListings = (state, actions) => {
         </button>
       </div>
     `;
-    emptyState.querySelector<HTMLButtonElement>('#create-first-ad-btn')!.onclick = () => {
-      setView({ name: 'create_ad' });
-    };
+    const createFirstAdBtn = emptyState.querySelector<HTMLButtonElement>('#create-first-ad-btn');
+    if (createFirstAdBtn) {
+      createFirstAdBtn.onclick = () => {
+        setView({ name: 'create_ad' });
+      };
+    }
     container.appendChild(emptyState);
     return container;
   }
@@ -132,7 +138,7 @@ export const renderMyListings = (state, actions) => {
       <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4" id="ads-${status}"></div>
     `;
 
-    const adsContainer = section.querySelector(`#ads-${status}`)!;
+    const adsContainer = section.querySelector<HTMLDivElement>(`#ads-${status}`);
     
     statusAds.forEach(ad => {
       const card = document.createElement('div');
@@ -191,42 +197,46 @@ export const renderMyListings = (state, actions) => {
       `;
 
       // Set image src using setAttribute to avoid issues with long base64 strings in template literals
-      const imgElement = card.querySelector<HTMLImageElement>('.listing-image')!;
-      if (displayedImage) {
-        // For base64 images, ensure they're properly formatted
-        if (displayedImage.startsWith('data:')) {
+      const imgElement = card.querySelector<HTMLImageElement>('.listing-image');
+      if (imgElement) {
+        if (displayedImage) {
           imgElement.src = displayedImage;
+          imgElement.onerror = function() {
+            console.warn(`Failed to load image for ad ${ad.id}:`, displayedImage.substring(0, 50));
+            this.onerror = null;
+            this.src = PLACEHOLDER_IMG;
+            this.style.display = 'block';
+          };
         } else {
-          imgElement.src = displayedImage;
+          imgElement.src = PLACEHOLDER_IMG;
         }
-        imgElement.onerror = function() {
-          console.warn(`Failed to load image for ad ${ad.id}:`, displayedImage.substring(0, 50));
-          this.onerror = null;
-          this.src = PLACEHOLDER_IMG;
-          this.style.display = 'block';
-        };
-      } else {
-        imgElement.src = PLACEHOLDER_IMG;
       }
 
-      card.querySelector<HTMLSpanElement>(`#cat-icon-${ad.id}`)!.append(
+      const catIconContainer = card.querySelector<HTMLSpanElement>(`#cat-icon-${ad.id}`);
+      catIconContainer?.append(
         CategoryIcon({
           category: ad.category,
           className: 'h-5 w-5 text-secondary opacity-75 mt-1 flex-shrink-0',
         })
       );
 
-      card.querySelector<HTMLButtonElement>(`#view-ad-${ad.id}`)!.onclick = () => {
-        setView({ name: 'ad_detail', adId: ad.id });
-      };
+      const viewAdBtn = card.querySelector<HTMLButtonElement>(`#view-ad-${ad.id}`);
+      if (viewAdBtn) {
+        viewAdBtn.onclick = () => {
+          setView({ name: 'ad_detail', adId: ad.id });
+        };
+      }
 
-      card.querySelector<HTMLButtonElement>(`#delete-ad-${ad.id}`)!.onclick = () => {
-        if (confirm(i18n.t('confirm_delete_ad'))) {
-          deleteAd(ad.id);
-        }
-      };
+      const deleteAdBtn = card.querySelector<HTMLButtonElement>(`#delete-ad-${ad.id}`);
+      if (deleteAdBtn) {
+        deleteAdBtn.onclick = () => {
+          if (confirm(i18n.t('confirm_delete_ad'))) {
+            deleteAd(ad.id);
+          }
+        };
+      }
 
-      adsContainer.appendChild(card);
+      adsContainer?.appendChild(card);
     });
 
     container.appendChild(section);

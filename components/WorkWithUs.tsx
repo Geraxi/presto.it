@@ -1,6 +1,7 @@
-import { i18n } from '../hooks/useI18n.js';
+import { i18n } from '../hooks/useI18n';
+import type { AppActions, AppState } from '../types';
 
-export const renderWorkWithUs = (state, actions) => {
+export const renderWorkWithUs = (state: AppState, actions: AppActions): HTMLElement => {
   const { currentUser } = state;
   const container = document.createElement('div');
   container.className = 'container py-5';
@@ -87,25 +88,30 @@ export const renderWorkWithUs = (state, actions) => {
   `;
 
   // Fix: Add type assertion to resolve 'onsubmit' property error.
-  card.querySelector<HTMLFormElement>('#work-form')!.onsubmit = (e) => {
-    e.preventDefault();
-    const { becomeRevisor, setView } = actions;
-    
-    // Make the user a revisor
-    becomeRevisor();
-    
-    card.innerHTML = `
-      <div class="card-body text-center p-5">
-        <h2 class="h2 fw-bold text-dark mb-4">${i18n.t('thank_you')}</h2>
-        <p class="text-muted mb-4">${i18n.t('revisor_application_approved')}</p>
-        <button class="btn btn-primary" id="go-to-dashboard-btn">${i18n.t('go_to_revisor_dashboard')}</button>
-      </div>
-    `;
-    
-    card.querySelector<HTMLButtonElement>('#go-to-dashboard-btn')!.onclick = () => {
-      setView({ name: 'revisor_dashboard' });
+  const workForm = card.querySelector<HTMLFormElement>('#work-form');
+  if (workForm) {
+    workForm.onsubmit = (e) => {
+      e.preventDefault();
+      const { becomeRevisor, setView } = actions;
+      
+      becomeRevisor();
+      
+      card.innerHTML = `
+        <div class="card-body text-center p-5">
+          <h2 class="h2 fw-bold text-dark mb-4">${i18n.t('thank_you')}</h2>
+          <p class="text-muted mb-4">${i18n.t('revisor_application_approved')}</p>
+          <button class="btn btn-primary" id="go-to-dashboard-btn">${i18n.t('go_to_revisor_dashboard')}</button>
+        </div>
+      `;
+      
+      const goToDashboardBtn = card.querySelector<HTMLButtonElement>('#go-to-dashboard-btn');
+      if (goToDashboardBtn) {
+        goToDashboardBtn.onclick = () => {
+          setView({ name: 'revisor_dashboard' });
+        };
+      }
     };
-  };
+  }
   
   container.append(card);
   return container;

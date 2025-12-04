@@ -1,6 +1,6 @@
-import { i18n } from '../hooks/useI18n.js';
-import { renderAdCard } from './AdCard.js';
-import type { AdStatus } from '../types.js';
+import { i18n } from '../hooks/useI18n';
+import { renderAdCard } from './AdCard';
+import type { AdStatus, AppActions, AppState } from '../types';
 
 // Helper to ensure Bootstrap is ready before use. It polls for the Modal
 // component to become available, providing a robust way to handle script loading delays.
@@ -33,7 +33,7 @@ const onBootstrapReady = (callback: () => void) => {
   }, 50);
 };
 
-export const renderProfileView = (state, actions) => {
+export const renderProfileView = (state: AppState, actions: AppActions): HTMLElement => {
     const { currentUser, ads, view } = state;
     const { setView, logout } = actions;
 
@@ -97,17 +97,23 @@ export const renderProfileView = (state, actions) => {
 
     // Add event listeners for action links
     if (currentUser.storeId) {
-        container.querySelector<HTMLButtonElement>('#my-store-link')!.onclick = () => setView({ name: 'store_detail', storeId: currentUser.storeId! });
+        const myStoreLink = container.querySelector<HTMLButtonElement>('#my-store-link');
+        myStoreLink && (myStoreLink.onclick = () => setView({ name: 'store_detail', storeId: currentUser.storeId! }));
     } else {
-        container.querySelector<HTMLButtonElement>('#become-seller-link')!.onclick = () => setView({ name: 'become_seller' });
+        const becomeSellerLink = container.querySelector<HTMLButtonElement>('#become-seller-link');
+        becomeSellerLink && (becomeSellerLink.onclick = () => setView({ name: 'become_seller' }));
     }
     if (currentUser.isRevisor) {
-        container.querySelector<HTMLButtonElement>('#revisor-link')!.onclick = () => setView({ name: 'revisor_dashboard' });
+        const revisorLink = container.querySelector<HTMLButtonElement>('#revisor-link');
+        revisorLink && (revisorLink.onclick = () => setView({ name: 'revisor_dashboard' }));
     }
-    container.querySelector<HTMLButtonElement>('#work-with-us-link')!.onclick = () => setView({ name: 'work_with_us' });
-    container.querySelector<HTMLButtonElement>('#logout-btn')!.onclick = logout;
+    const workWithUsLink = container.querySelector<HTMLButtonElement>('#work-with-us-link');
+    workWithUsLink && (workWithUsLink.onclick = () => setView({ name: 'work_with_us' }));
+    const logoutBtn = container.querySelector<HTMLButtonElement>('#logout-btn');
+    logoutBtn && (logoutBtn.onclick = logout);
 
-    container.querySelector<HTMLButtonElement>('#delete-account-btn')!.onclick = () => {
+    const deleteAccountBtn = container.querySelector<HTMLButtonElement>('#delete-account-btn');
+    deleteAccountBtn && (deleteAccountBtn.onclick = () => {
         onBootstrapReady(() => {
             const modalId = 'deleteAccountConfirmModal';
             
@@ -141,10 +147,13 @@ export const renderProfileView = (state, actions) => {
             document.body.appendChild(modalEl);
             const modal = new window.bootstrap.Modal(modalEl);
 
-            modalEl.querySelector<HTMLButtonElement>('#confirm-delete-btn')!.onclick = () => {
-                actions.deleteAccount();
-                modal.hide();
-            };
+            const confirmDeleteBtn = modalEl.querySelector<HTMLButtonElement>('#confirm-delete-btn');
+            if (confirmDeleteBtn) {
+                confirmDeleteBtn.onclick = () => {
+                    actions.deleteAccount();
+                    modal.hide();
+                };
+            }
 
             modalEl.addEventListener('hidden.bs.modal', () => {
                 modal.dispose();
@@ -153,11 +162,12 @@ export const renderProfileView = (state, actions) => {
 
             modal.show();
         });
-    };
+    });
 
     const renderAdsByStatus = (status: AdStatus, panelId: string, tabId: string) => {
-        const panel = container.querySelector<HTMLDivElement>(`#${panelId}`)!;
-        const tabBadge = container.querySelector<HTMLSpanElement>(`#${tabId} span.badge`)!;
+        const panel = container.querySelector<HTMLDivElement>(`#${panelId}`);
+        const tabBadge = container.querySelector<HTMLSpanElement>(`#${tabId} span.badge`);
+        if (!panel || !tabBadge) return;
         const filteredAds = userAds.filter(ad => ad.status === status);
         
         tabBadge.textContent = filteredAds.length.toString();

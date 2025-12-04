@@ -1,4 +1,4 @@
-import App from './App.tsx';
+import App from './App';
 
 // Ensure DOM is ready before initializing
 try {

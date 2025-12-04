@@ -1,6 +1,7 @@
-import { i18n } from '../hooks/useI18n.js';
+import { i18n } from '../hooks/useI18n';
+import type { AppActions, AppState } from '../types';
 
-export const renderProfile = (state, actions) => {
+export const renderProfile = (state: AppState, actions: AppActions): HTMLElement => {
   const { currentUser, ads, stores } = state;
   const { setView, deleteAccount } = actions;
 
@@ -104,24 +105,36 @@ export const renderProfile = (state, actions) => {
   `;
 
   if (userStore) {
-    card.querySelector<HTMLButtonElement>('#view-store-btn')!.onclick = () => {
-      setView({ name: 'store_detail', storeId: userStore.id });
-    };
+    const viewStoreBtn = card.querySelector<HTMLButtonElement>('#view-store-btn');
+    if (viewStoreBtn) {
+      viewStoreBtn.onclick = () => {
+        setView({ name: 'store_detail', storeId: userStore.id });
+      };
+    }
   } else {
-    card.querySelector<HTMLButtonElement>('#create-store-btn')!.onclick = () => {
-      setView({ name: 'become_seller' });
+    const createStoreBtn = card.querySelector<HTMLButtonElement>('#create-store-btn');
+    if (createStoreBtn) {
+      createStoreBtn.onclick = () => {
+        setView({ name: 'become_seller' });
+      };
+    }
+  }
+
+  const viewListingsBtn = card.querySelector<HTMLButtonElement>('#view-listings-btn');
+  if (viewListingsBtn) {
+    viewListingsBtn.onclick = () => {
+      setView({ name: 'my_listings' });
     };
   }
 
-  card.querySelector<HTMLButtonElement>('#view-listings-btn')!.onclick = () => {
-    setView({ name: 'my_listings' });
-  };
-
-  card.querySelector<HTMLButtonElement>('#delete-account-btn')!.onclick = () => {
-    if (confirm(i18n.t('confirm_delete_account'))) {
-      deleteAccount();
-    }
-  };
+  const deleteAccountBtn = card.querySelector<HTMLButtonElement>('#delete-account-btn');
+  if (deleteAccountBtn) {
+    deleteAccountBtn.onclick = () => {
+      if (confirm(i18n.t('confirm_delete_account'))) {
+        deleteAccount();
+      }
+    };
+  }
 
   container.appendChild(card);
   return container;

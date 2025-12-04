@@ -1,4 +1,5 @@
-import { i18n } from '../hooks/useI18n.js';
+import { i18n } from '../hooks/useI18n';
+import type { AppActions, AppState } from '../types';
 
 // Add a more robust TypeScript declaration for the global bootstrap object.
 declare global {
@@ -35,7 +36,7 @@ const onBootstrapReady = (callback: () => void) => {
 };
 
 
-export const renderLogin = (state, actions) => {
+export const renderLogin = (state: AppState, actions: AppActions): void => {
     const { users } = state;
     const { login, register } = actions;
 
@@ -57,7 +58,7 @@ export const renderLogin = (state, actions) => {
         modalEl.id = 'loginModal';
         modalEl.tabIndex = -1;
 
-        let modal; // Declare modal instance variable to be accessible in the scope
+        let modal: { hide: () => void; show: () => void } | null = null; // Declare modal instance variable to be accessible in the scope
 
         const renderForm = (isRegistering = false) => {
             modalEl.innerHTML = `
@@ -125,26 +126,29 @@ export const renderLogin = (state, actions) => {
                         return;
                     }
                     register(name, email, password);
-                    modal.hide();
+                    modal?.hide();
                 } else {
                     const success = login(email, password);
                     if (!success) {
                         errorAlert.textContent = i18n.t('login_failed');
                         errorAlert.classList.remove('d-none');
                     } else {
-                        modal.hide();
+                        modal?.hide();
                     }
                 }
             };
 
-            modalEl.querySelector<HTMLButtonElement>('#toggle-mode')!.onclick = () => renderForm(!isRegistering);
+            const toggleModeBtn = modalEl.querySelector<HTMLButtonElement>('#toggle-mode');
+            if (toggleModeBtn) {
+                toggleModeBtn.onclick = () => renderForm(!isRegistering);
+            }
         };
 
         renderForm();
         document.body.appendChild(modalEl);
         
         modal = new window.bootstrap.Modal(modalEl);
-        modal.show();
+        modal?.show();
 
         modalEl.addEventListener('hidden.bs.modal', () => {
             modalEl.remove();

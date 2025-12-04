@@ -1,8 +1,9 @@
-import { LANGUAGES, CATEGORY_KEYS } from '../constants.js';
-import { i18n } from '../hooks/useI18n.js';
-import { SiteLogoIcon, SearchIcon } from './ui/Icons.js';
+import { LANGUAGES, CATEGORY_KEYS } from '../constants';
+import { i18n } from '../hooks/useI18n';
+import { SiteLogoIcon, SearchIcon } from './ui/Icons';
+import type { AppActions, AppState } from '../types';
 
-export const renderHeader = (state, actions) => {
+export const renderHeader = (state: AppState, actions: AppActions): HTMLElement => {
   const { currentUser, language, searchTerm, selectedCategory, basket } = state;
   const { setView, setLanguage, logout, openLogin, setSearchTerm, setSelectedCategory } = actions;
   
@@ -96,25 +97,62 @@ export const renderHeader = (state, actions) => {
   `;
 
   // Fix: Add type assertions to querySelector results to fix property access errors.
-  topBar.querySelector<HTMLDivElement>('#logo-link')!.onclick = () => setView({ name: 'home' });
-  topBar.querySelector<HTMLSpanElement>('#logo-icon-container')!.append(SiteLogoIcon({ className: 'h-8 w-8 text-turquoise-blue' }));
-  topBar.querySelector<HTMLButtonElement>('#basket-btn')!.onclick = () => setView({ name: 'basket' });
+  const logoLink = topBar.querySelector<HTMLDivElement>('#logo-link');
+  if (logoLink) {
+    logoLink.onclick = () => setView({ name: 'home' });
+  }
+  const logoIconContainer = topBar.querySelector<HTMLSpanElement>('#logo-icon-container');
+  if (logoIconContainer) {
+    logoIconContainer.append(SiteLogoIcon({ className: 'h-8 w-8 text-turquoise-blue' }));
+  }
+  const basketBtn = topBar.querySelector<HTMLButtonElement>('#basket-btn');
+  if (basketBtn) {
+    basketBtn.onclick = () => setView({ name: 'basket' });
+  }
   if(currentUser) {
-    topBar.querySelector<HTMLButtonElement>('#post-ad-btn')!.onclick = () => setView({ name: 'create_ad' });
-    topBar.querySelector<HTMLAnchorElement>('#logout-btn')!.onclick = (e) => { e.preventDefault(); logout(); };
-    topBar.querySelector<HTMLAnchorElement>('#profile-link')!.onclick = (e) => { e.preventDefault(); setView({ name: 'profile' }); };
-    topBar.querySelector<HTMLAnchorElement>('#my-listings-link')!.onclick = (e) => { e.preventDefault(); setView({ name: 'my_listings' }); };
+    const postAdBtn = topBar.querySelector<HTMLButtonElement>('#post-ad-btn');
+    if (postAdBtn) {
+      postAdBtn.onclick = () => setView({ name: 'create_ad' });
+    }
+    const logoutBtn = topBar.querySelector<HTMLAnchorElement>('#logout-btn');
+    if (logoutBtn) {
+      logoutBtn.onclick = (e) => { e.preventDefault(); logout(); };
+    }
+    const profileLink = topBar.querySelector<HTMLAnchorElement>('#profile-link');
+    if (profileLink) {
+      profileLink.onclick = (e) => { e.preventDefault(); setView({ name: 'profile' }); };
+    }
+    const listingsLink = topBar.querySelector<HTMLAnchorElement>('#my-listings-link');
+    if (listingsLink) {
+      listingsLink.onclick = (e) => { e.preventDefault(); setView({ name: 'my_listings' }); };
+    }
     if(currentUser.storeId) {
       const storeLink = topBar.querySelector<HTMLAnchorElement>('#my-store-link');
       if (storeLink) {
         storeLink.onclick = (e) => { e.preventDefault(); setView({ name: 'store_detail', storeId: currentUser.storeId! }); };
       }
     }
-    if(currentUser.isRevisor) topBar.querySelector<HTMLAnchorElement>('#revisor-link')!.onclick = (e) => { e.preventDefault(); setView({ name: 'revisor_dashboard' }); };
-    if(!currentUser.storeId) topBar.querySelector<HTMLAnchorElement>('#become-seller-link')!.onclick = (e) => { e.preventDefault(); setView({ name: 'become_seller' }); };
-    topBar.querySelector<HTMLAnchorElement>('#work-with-us-link')!.onclick = (e) => { e.preventDefault(); setView({ name: 'work_with_us' }); };
+    if(currentUser.isRevisor) {
+      const revisorLink = topBar.querySelector<HTMLAnchorElement>('#revisor-link');
+      if (revisorLink) {
+        revisorLink.onclick = (e) => { e.preventDefault(); setView({ name: 'revisor_dashboard' }); };
+      }
+    }
+    if(!currentUser.storeId) {
+      const becomeSellerLink = topBar.querySelector<HTMLAnchorElement>('#become-seller-link');
+      if (becomeSellerLink) {
+        becomeSellerLink.onclick = (e) => { e.preventDefault(); setView({ name: 'become_seller' }); };
+      }
+    }
+    const workWithUsLink = topBar.querySelector<HTMLAnchorElement>('#work-with-us-link');
+    if (workWithUsLink) {
+      workWithUsLink.onclick = (e) => { e.preventDefault(); setView({ name: 'work_with_us' }); };
+    }
   } else {
-    topBar.querySelector<HTMLButtonElement>('#login-register-btn')!.onclick = openLogin;
+    const loginRegisterBtn = topBar.querySelector<HTMLButtonElement>('#login-register-btn');
+    if (loginRegisterBtn) {
+      loginRegisterBtn.onclick = openLogin;
+    }
   }
   topBar.querySelectorAll<HTMLAnchorElement>('.lang-item').forEach(item => {
     item.onclick = (e) => {
@@ -127,7 +165,10 @@ export const renderHeader = (state, actions) => {
   bottomBar.querySelectorAll<HTMLButtonElement>('button[data-category]').forEach(btn => {
       btn.onclick = () => setSelectedCategory(btn.dataset.category!);
   });
-  (bottomBar.querySelector('#search-input') as HTMLInputElement).oninput = (e) => setSearchTerm((e.target as HTMLInputElement).value);
+  const searchInput = bottomBar.querySelector<HTMLInputElement>('#search-input');
+  if (searchInput) {
+    searchInput.oninput = (e) => setSearchTerm((e.target as HTMLInputElement).value);
+  }
 
 
   header.append(topBar, bottomBar);

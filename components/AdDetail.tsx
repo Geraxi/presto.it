@@ -1,5 +1,6 @@
-import { i18n } from '../hooks/useI18n.js';
-import { CategoryIcon } from './ui/Icons.js';
+import { i18n } from '../hooks/useI18n';
+import { CategoryIcon } from './ui/Icons';
+import type { AppActions, AppState } from '../types';
 
 const PLACEHOLDER_IMG = '/images/placeholder.svg';
 
@@ -34,7 +35,7 @@ const normalizeImagePath = (path: string): string => {
   return path;
 };
 
-export const renderAdDetail = (state, actions, adId) => {
+export const renderAdDetail = (state: AppState, actions: AppActions, adId: number): HTMLElement => {
   const { ads, users, stores } = state;
   const { setView, addToBasket } = actions;
   

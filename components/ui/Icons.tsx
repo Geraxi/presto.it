@@ -1,11 +1,21 @@
-// Fix: Changed createSvg return type to SVGElement to resolve type errors.
+import type { CategoryKey } from '../../types';
+
+type IconProps = {
+  className?: string;
+};
+
+type CategoryIconProps = {
+  category: CategoryKey;
+  className?: string;
+};
+
 const createSvg = (html: string): SVGElement => {
     const template = document.createElement('template');
     template.innerHTML = html.trim();
     return template.content.firstChild as SVGElement;
 };
 
-export const SiteLogoIcon = ({ className }) => {
+export const SiteLogoIcon = ({ className = '' }: IconProps): SVGElement => {
     // Shopping cart icon with bag - more e-commerce focused
     const svg = createSvg(`<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="${className}">
         <path d="M7.5 21C8.32843 21 9 20.3284 9 19.5C9 18.6716 8.32843 18 7.5 18C6.67157 18 6 18.6716 6 19.5C6 20.3284 6.67157 21 7.5 21Z" fill="currentColor"/>
@@ -19,14 +29,14 @@ export const SiteLogoIcon = ({ className }) => {
     return svg;
 };
 
-export const SearchIcon = ({ className }) => {
+export const SearchIcon = ({ className = '' }: IconProps): SVGElement => {
   const svg = createSvg(`<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="${className}"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>`);
   svg.style.height = '1.25rem';
   svg.style.width = '1.25rem';
   return svg;
 };
 
-const iconMap = {
+const iconMap: Record<CategoryKey | 'fallback', string> = {
     electronics: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" /></svg>`,
     furniture: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" /></svg>`,
     clothing: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6.878V6a2.25 2.25 0 012.25-2.25h7.5A2.25 2.25 0 0118 6v.878m-12 0c.235-.083.487-.128.75-.128h10.5c.263 0 .515.045.75.128m-12 0A2.25 2.25 0 004.5 9v.878m13.5-3A2.25 2.25 0 0119.5 9v.878m0 0a2.246 2.246 0 00-.75-.128H5.25c-.263 0-.515.045-.75.128m15 0A2.25 2.25 0 0121 12v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6c0-.98.626-1.813 1.5-2.122" /></svg>`,
@@ -40,7 +50,7 @@ const iconMap = {
     fallback: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" /><path stroke-linecap="round" stroke-linejoin="round" d="M6 9h.008v.008H6V9z" /></svg>`,
 };
 
-export const CategoryIcon = ({ category, className }) => {
+export const CategoryIcon = ({ category, className = '' }: CategoryIconProps): SVGElement => {
   const iconHtml = iconMap[category] || iconMap.fallback;
   const svg = createSvg(iconHtml);
   if (className) svg.setAttribute('class', className);

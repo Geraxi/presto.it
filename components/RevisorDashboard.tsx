@@ -1,10 +1,11 @@
-import { i18n } from '../hooks/useI18n.js';
-import { analyzeImageSafety, watermarkImage, analyzeAdText } from '../services/geminiService.js';
-import { Spinner } from './ui/Spinner.js';
+import { i18n } from '../hooks/useI18n';
+import { analyzeImageSafety, watermarkImage, analyzeAdText } from '../services/geminiService';
+import { Spinner } from './ui/Spinner';
+import type { Ad, AppActions, AppState } from '../types';
 
 const PLACEHOLDER_IMG = '/images/placeholder.svg';
 
-const renderAdReviewCard = (ad, state, actions) => {
+const renderAdReviewCard = (ad: Ad, state: AppState, actions: AppActions) => {
   const { users, currentUser } = state;
   const { updateAd } = actions;
   const user = users.find(u => u.id === ad.userId);
@@ -53,28 +54,35 @@ const renderAdReviewCard = (ad, state, actions) => {
   `;
   
   // Fix: Add type assertion to resolve property access errors.
-  const textBtn = card.querySelector<HTMLButtonElement>('#analyze-text-btn')!;
-  textBtn.onclick = async () => {
-    textBtn.disabled = true;
-    textBtn.innerHTML = '';
-    textBtn.append(Spinner({size: 'sm'}));
-    try {
-      const result = await analyzeAdText(i18n.tContent(ad.title), i18n.tContent(ad.description));
-      const resultEl = card.querySelector('#text-analysis-result')!;
-      resultEl.innerHTML = `
-        <div class="alert alert-${result.safe ? 'success' : 'danger'} small p-2">
-          <strong>${result.safe ? i18n.t('safe') : i18n.t('not_safe')}</strong>: ${result.reason}
-          <div class="mt-1">
-            ${result.tags.map(t => `<span class="badge bg-secondary me-1">${t}</span>`).join('') || i18n.t('not_available')}
-          </div>
-        </div>`;
-    } catch (e) {
-       card.querySelector('#text-analysis-result')!.innerHTML = `<div class="alert alert-warning small p-2">${i18n.t('analysis_failed')}</div>`;
-    } finally {
-      textBtn.innerHTML = i18n.t('analyze_text');
-      textBtn.disabled = false;
-    }
-  };
+  const textBtn = card.querySelector<HTMLButtonElement>('#analyze-text-btn');
+  if (textBtn) {
+    textBtn.onclick = async () => {
+      textBtn.disabled = true;
+      textBtn.innerHTML = '';
+      textBtn.append(Spinner({size: 'sm'}));
+      try {
+        const result = await analyzeAdText(i18n.tContent(ad.title), i18n.tContent(ad.description));
+        const resultEl = card.querySelector<HTMLDivElement>('#text-analysis-result');
+        if (resultEl) {
+          resultEl.innerHTML = `
+            <div class="alert alert-${result.safe ? 'success' : 'danger'} small p-2">
+              <strong>${result.safe ? i18n.t('safe') : i18n.t('not_safe')}</strong>: ${result.reason}
+              <div class="mt-1">
+                ${result.tags.map(t => `<span class="badge bg-secondary me-1">${t}</span>`).join('') || i18n.t('not_available')}
+              </div>
+            </div>`;
+        }
+      } catch (e) {
+        const resultEl = card.querySelector<HTMLDivElement>('#text-analysis-result');
+        if (resultEl) {
+          resultEl.innerHTML = `<div class="alert alert-warning small p-2">${i18n.t('analysis_failed')}</div>`;
+        }
+      } finally {
+        textBtn.innerHTML = i18n.t('analyze_text');
+        textBtn.disabled = false;
+      }
+    };
+  }
 
   // Fix: Add type assertion to resolve property access errors.
   card.querySelectorAll<HTMLButtonElement>('button[data-img-index]').forEach(btn => {
@@ -88,7 +96,8 @@ const renderAdReviewCard = (ad, state, actions) => {
         const [header, base64] = img.split(',');
         const mimeType = header.replace('data:', '').replace(';base64', '');
         const result = await analyzeImageSafety(base64, mimeType);
-        const resultEl = card.querySelector(`#img-analysis-result-${index}`)!;
+        const resultEl = card.querySelector<HTMLDivElement>(`#img-analysis-result-${index}`);
+        if (resultEl) {
          resultEl.innerHTML = `
         <div class="alert alert-${result.safe ? 'success' : 'danger'} small p-2">
           <strong>${result.safe ? i18n.t('safe') : i18n.t('not_safe')}</strong>
@@ -96,8 +105,12 @@ const renderAdReviewCard = (ad, state, actions) => {
              ${result.tags.map(t => `<span class="badge bg-secondary me-1">${t}</span>`).join('') || i18n.t('not_available')}
           </div>
         </div>`;
+        }
       } catch (e) {
-        card.querySelector(`#img-analysis-result-${index}`)!.innerHTML = `<div class="alert alert-warning small p-2">${i18n.t('analysis_failed')}</div>`;
+        const resultEl = card.querySelector<HTMLDivElement>(`#img-analysis-result-${index}`);
+        if (resultEl) {
+          resultEl.innerHTML = `<div class="alert alert-warning small p-2">${i18n.t('analysis_failed')}</div>`;
+        }
       } finally {
         btn.innerHTML = i18n.t('analyze_image');
         btn.disabled = false;
@@ -105,9 +118,7 @@ const renderAdReviewCard = (ad, state, actions) => {
     };
   });
   
-  card.querySelector<HTMLButtonElement>('#reject-btn')!.onclick = () => {
-    updateAd({ ...ad, status: 'rejected' });
-    // Show earnings notification
+  const showEarningsToast = () => {
     const notification = document.createElement('div');
     notification.className = 'alert alert-success alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3';
     notification.style.zIndex = '9999';
@@ -118,8 +129,15 @@ const renderAdReviewCard = (ad, state, actions) => {
     document.body.appendChild(notification);
     setTimeout(() => notification.remove(), 3000);
   };
+
+  const rejectBtn = card.querySelector<HTMLButtonElement>('#reject-btn');
+  rejectBtn && (rejectBtn.onclick = () => {
+    updateAd({ ...ad, status: 'rejected' });
+    showEarningsToast();
+  });
   
-  card.querySelector<HTMLButtonElement>('#approve-btn')!.onclick = async (e) => {
+  const approveBtn = card.querySelector<HTMLButtonElement>('#approve-btn');
+  approveBtn && (approveBtn.onclick = async (e) => {
     // Fix: Cast event target to HTMLButtonElement to resolve property access errors.
     const btn = e.currentTarget as HTMLButtonElement;
     btn.disabled = true;
@@ -133,28 +151,19 @@ const renderAdReviewCard = (ad, state, actions) => {
         return `data:${mimeType};base64,${await watermarkImage(base64, mimeType)}`;
       }));
       updateAd({ ...ad, status: 'approved', watermarkedImages: watermarked });
-      // Show earnings notification
-      const notification = document.createElement('div');
-      notification.className = 'alert alert-success alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3';
-      notification.style.zIndex = '9999';
-      notification.innerHTML = `
-        <strong>${i18n.t('earnings_added')}</strong> ${i18n.t('earned_review')}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-      `;
-      document.body.appendChild(notification);
-      setTimeout(() => notification.remove(), 3000);
+      showEarningsToast();
     } catch (err) {
       alert(i18n.t('watermark_preview_error'));
       btn.disabled = false;
       btn.innerHTML = i18n.t('approve');
     }
-  };
+  });
 
   return card;
 };
 
 
-export const renderRevisorDashboard = (state, actions) => {
+export const renderRevisorDashboard = (state: AppState, actions: AppActions): HTMLElement => {
   const { ads, currentUser } = state;
   const { setView } = actions;
   
@@ -169,7 +178,8 @@ export const renderRevisorDashboard = (state, actions) => {
         <button class="btn btn-primary mt-4" id="back-btn">${i18n.t('back_to_home')}</button>
       </div>`;
     // Fix: Add type assertion to resolve 'onclick' property error.
-    container.querySelector<HTMLButtonElement>('#back-btn')!.onclick = () => setView({ name: 'home' });
+    const backBtn = container.querySelector<HTMLButtonElement>('#back-btn');
+    backBtn && (backBtn.onclick = () => setView({ name: 'home' }));
     return container;
   }
   
