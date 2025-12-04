@@ -1,9 +1,10 @@
 import { i18n } from '../hooks/useI18n.js';
 import { renderAdCard } from './AdCard.js';
+import type { AppActions, AppState } from '../types.js';
 
 const PLACEHOLDER_IMG = '/images/placeholder.svg';
 
-export const renderManageStore = (state, actions) => {
+export const renderManageStore = (state: AppState, actions: AppActions): HTMLDivElement => {
   const { currentUser, stores, ads } = state;
   const { setView, updateStore } = actions;
 
@@ -169,7 +170,10 @@ export const renderManageStore = (state, actions) => {
 
   // Add products grid if there are products
   if (storeAds.length > 0) {
-    const productsGrid = card.querySelector('#store-products-grid')!;
+    const productsGrid = card.querySelector<HTMLDivElement>('#store-products-grid');
+    if (!productsGrid) {
+      return container;
+    }
     storeAds.forEach(ad => {
       productsGrid.appendChild(renderAdCard(ad, state, actions));
     });

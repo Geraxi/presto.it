@@ -1,5 +1,7 @@
-export const Spinner = ({ size = 'md' }) => {
-  const sizeClasses = {
+type SpinnerSize = 'sm' | 'md' | 'lg';
+
+export const Spinner = ({ size = 'md' }: { size?: SpinnerSize }): HTMLDivElement => {
+  const sizeClasses: Record<SpinnerSize, string> = {
     sm: 'spinner-border-sm',
     md: '',
     lg: 'spinner-border-lg',

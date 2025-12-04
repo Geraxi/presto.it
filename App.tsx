@@ -15,56 +15,9 @@ import { renderMyListings } from './components/MyListings.js';
 import { renderManageStore } from './components/ManageStore.js';
 import { renderBasket } from './components/Basket.js';
 import { renderCheckout } from './components/Checkout.js';
-import type { User, Ad, Store, Language, View, CategoryKey, BasketItem, Order } from './types.js';
-
-// Fix: Define interfaces for state and actions for type safety.
-interface AppState {
-  users: User[];
-  currentUser: User | null;
-  ads: Ad[];
-  stores: Store[];
-  language: Language;
-  view: View;
-  searchTerm: string;
-  selectedCategory: string;
-  basket: BasketItem[];
-  orders: Order[];
-}
-
-interface NewAd {
-  price: number;
-  category: CategoryKey;
-  images: string[];
-  title: string;
-  description: string;
-  storeId?: number;
-}
-
-interface AppActions {
-  setState: (newState: Partial<AppState>) => void;
-  setView: (view: View) => void;
-  setLanguage: (language: Language) => void;
-  setSearchTerm: (term: string) => void;
-  setSelectedCategory: (cat: string) => void;
-  login: (email: string, password: string) => boolean;
-  register: (name: string, email: string, password: string) => void;
-  logout: () => void;
-  addAd: (newAd: NewAd) => void;
-  updateAd: (updatedAd: Ad) => void;
-  deleteAd: (adId: number) => void;
-  createStore: (storeName: string, storeDescription: string) => void;
-  updateStore: (storeId: number, storeName: string, storeDescription: string) => void;
-  openLogin: () => void;
-  deleteAccount: () => void;
-  becomeRevisor: () => void;
-  addEarnings: (userId: number, amount: number) => void;
-  addToBasket: (adId: number) => void;
-  removeFromBasket: (adId: number) => void;
-  updateBasketQuantity: (adId: number, quantity: number) => void;
-  clearBasket: () => void;
-  checkout: (paymentMethod: string) => void;
-}
-
+import { renderLoginView } from './components/LoginView.js';
+import { renderRegisterView } from './components/RegisterView.js';
+import type { User, Ad, Store, Language, View, CategoryKey, BasketItem, Order, AppState, AppActions, NewAdInput } from './types.js';
 
 export default class App {
   // Fix: Declare class properties to resolve multiple 'does not exist on type App' errors.
@@ -193,13 +146,13 @@ export default class App {
 
       this.actions = {
         setState: this.setState.bind(this),
-        setView: (view) => this.setState({ view }),
-        setLanguage: (language) => {
+        setView: (view: View) => this.setState({ view }),
+        setLanguage: (language: Language) => {
           i18n.setLanguage(language);
           this.setState({ language });
         },
-        setSearchTerm: (term) => this.setState({ searchTerm: term }),
-        setSelectedCategory: (cat) => this.setState({ selectedCategory: cat }),
+        setSearchTerm: (term: string) => this.setState({ searchTerm: term }),
+        setSelectedCategory: (cat: string) => this.setState({ selectedCategory: cat }),
         login: this.login.bind(this),
         register: this.register.bind(this),
         logout: this.logout.bind(this),
@@ -217,7 +170,7 @@ export default class App {
         updateBasketQuantity: this.updateBasketQuantity.bind(this),
         clearBasket: this.clearBasket.bind(this),
         checkout: this.checkout.bind(this),
-      };
+      } satisfies AppActions;
     } catch (error) {
       console.error('Error in App constructor:', error);
       const root = document.getElementById('root');
@@ -415,14 +368,14 @@ export default class App {
     return [];
   }
 
-  login(email, password) {
+  login(email: string, password: string) {
     const user = this.state.users.find(u => u.email === email && u.password === password);
     if (user) {
       // Check if user was trying to checkout
       const returnToCheckout = sessionStorage.getItem('returnToCheckout') === 'true';
       sessionStorage.removeItem('returnToCheckout');
       
-      const nextView = returnToCheckout ? { name: 'checkout' } : { name: 'create_ad' };
+      const nextView: View = returnToCheckout ? { name: 'checkout' } : { name: 'create_ad' };
       this.setState({ currentUser: user, view: nextView });
       // Explicitly save to ensure persistence
       this.saveCurrentUserIdToStorage(user.id);
@@ -431,7 +384,7 @@ export default class App {
     return false;
   }
   
-  register(name, email, password) {
+  register(name: string, email: string, password: string) {
     const newUser: User = { id: Date.now(), name, email, isRevisor: false, password, earnings: 0 };
     const updatedUsers = [...this.state.users, newUser];
     this.setState({
@@ -475,7 +428,7 @@ export default class App {
     this.clearCurrentUserIdFromStorage();
   }
 
-  addAd(newAd: NewAd) {
+  addAd(newAd: NewAdInput) {
     if (!this.state.currentUser) return;
     const currentUserId = this.state.currentUser.id;
     const ad: Ad = {
@@ -549,7 +502,7 @@ export default class App {
     this.saveAdsToStorage(ads);
   }
   
-  createStore(storeName, storeDescription) {
+  createStore(storeName: string, storeDescription: string) {
     if (!this.state.currentUser) return;
     const currentUserId = this.state.currentUser.id;
     const newStore: Store = {
@@ -575,7 +528,7 @@ export default class App {
     this.saveCurrentUserIdToStorage(updatedUser.id);
   }
 
-  updateStore(storeId, storeName, storeDescription) {
+  updateStore(storeId: number, storeName: string, storeDescription: string) {
     if (!this.state.currentUser) return;
     const store = this.state.stores.find(s => s.id === storeId);
     if (!store || store.ownerId !== this.state.currentUser.id) return;
@@ -749,6 +702,10 @@ export default class App {
         return renderBasket(this.state, this.actions);
       case 'checkout':
         return renderCheckout(this.state, this.actions);
+      case 'login':
+        return renderLoginView(this.state, this.actions);
+      case 'register':
+        return renderRegisterView(this.state, this.actions);
       case 'home':
       default:
         return renderHome(this.state, this.actions);

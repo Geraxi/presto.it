@@ -1,6 +1,7 @@
 import { i18n } from '../hooks/useI18n.js';
+import type { AppActions, AppState } from '../types.js';
 
-export const renderRegisterView = (state, actions) => {
+export const renderRegisterView = (state: AppState, actions: AppActions): HTMLDivElement => {
   const { register, setView } = actions;
   const { users } = state;
   

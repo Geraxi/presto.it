@@ -1,6 +1,6 @@
 
-import { GoogleGenAI, Modality, Type } from "@google/genai";
-import type { ImageAnalysisResult, TextAnalysisResult } from '../types';
+import { GoogleGenAI, Modality } from "@google/genai";
+import type { ImageAnalysisResult, TextAnalysisResult } from '../types.js';
 
 const API_KEY = process.env.API_KEY || process.env.GEMINI_API_KEY;
 
@@ -22,14 +22,12 @@ const getAI = (): GoogleGenAI => {
   return ai;
 };
 
-const fileToGenerativePart = (base64: string, mimeType: string) => {
-  return {
-    inlineData: {
-      data: base64,
-      mimeType,
-    },
-  };
-};
+const fileToGenerativePart = (base64: string, mimeType: string) => ({
+  inlineData: {
+    data: base64,
+    mimeType,
+  },
+});
 
 export const analyzeImageSafety = async (base64Image: string, mimeType: string): Promise<ImageAnalysisResult> => {
   if (!API_KEY) throw new Error("API Key is not configured.");
@@ -48,8 +46,11 @@ export const analyzeImageSafety = async (base64Image: string, mimeType: string):
        },
     });
 
-    const jsonText = response.text.replace(/```json|```/g, '').trim();
-    return JSON.parse(jsonText);
+    const responseText = response.text?.replace(/```json|```/g, '').trim();
+    if (!responseText) {
+      throw new Error("AI response did not include JSON text.");
+    }
+    return JSON.parse(responseText);
   } catch (error) {
     console.error("Error analyzing image:", error);
     throw new Error("Failed to analyze image with AI.");
@@ -72,8 +73,11 @@ export const analyzeAdText = async (title: string, description: string): Promise
        },
     });
 
-    const jsonText = response.text.replace(/```json|```/g, '').trim();
-    return JSON.parse(jsonText);
+    const responseText = response.text?.replace(/```json|```/g, '').trim();
+    if (!responseText) {
+      throw new Error("AI response did not include JSON text.");
+    }
+    return JSON.parse(responseText);
   } catch (error) {
     console.error("Error analyzing text:", error);
     throw new Error("Failed to analyze text with AI.");
@@ -105,8 +109,9 @@ const editImage = async (base64Image: string, mimeType: string, prompt: string):
             },
         });
 
-        for (const part of response.candidates[0].content.parts) {
-            if (part.inlineData) {
+        const candidateParts = response.candidates?.[0]?.content?.parts ?? [];
+        for (const part of candidateParts) {
+            if (part.inlineData?.data) {
                 return part.inlineData.data;
             }
         }

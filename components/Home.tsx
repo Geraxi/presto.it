@@ -1,7 +1,8 @@
 import { i18n } from '../hooks/useI18n.js';
 import { renderAdCard } from './AdCard.js';
+import type { AppActions, AppState } from '../types.js';
 
-export const renderHome = (state, actions) => {
+export const renderHome = (state: AppState, actions: AppActions): HTMLDivElement => {
   const { ads, searchTerm, selectedCategory } = state;
 
   const approvedAds = ads.filter(ad => ad.status === 'approved');

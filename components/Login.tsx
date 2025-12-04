@@ -1,4 +1,5 @@
 import { i18n } from '../hooks/useI18n.js';
+import type { AppActions, AppState } from '../types.js';
 
 // Add a more robust TypeScript declaration for the global bootstrap object.
 declare global {
@@ -35,7 +36,7 @@ const onBootstrapReady = (callback: () => void) => {
 };
 
 
-export const renderLogin = (state, actions) => {
+export const renderLogin = (state: AppState, actions: AppActions): void => {
     const { users } = state;
     const { login, register } = actions;
 
@@ -57,7 +58,7 @@ export const renderLogin = (state, actions) => {
         modalEl.id = 'loginModal';
         modalEl.tabIndex = -1;
 
-        let modal; // Declare modal instance variable to be accessible in the scope
+        let modal: { hide: () => void; show: () => void }; // Declare modal instance variable to be accessible in the scope
 
         const renderForm = (isRegistering = false) => {
             modalEl.innerHTML = `
