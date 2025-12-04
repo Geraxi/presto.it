@@ -90,13 +90,12 @@ export const renderAdCard = (ad, state, actions) => {
 
   // Add to basket button
   if (ad.status === 'approved') {
-    const addToBasketBtn = card.querySelector(`#add-to-basket-${ad.id}`);
+    const addToBasketBtn = card.querySelector<HTMLButtonElement>(`#add-to-basket-${ad.id}`);
     if (addToBasketBtn) {
-      addToBasketBtn.addEventListener('click', (e) => {
+      addToBasketBtn.addEventListener('click', (e: MouseEvent) => {
         e.stopPropagation();
         addToBasket(ad.id);
-        // Show feedback
-        const btn = e.target as HTMLButtonElement;
+        const btn = e.currentTarget as HTMLButtonElement;
         const originalText = btn.innerHTML;
         btn.innerHTML = `<i class="bi bi-check me-1"></i>${i18n.t('added')}`;
         btn.classList.remove('btn-primary');
