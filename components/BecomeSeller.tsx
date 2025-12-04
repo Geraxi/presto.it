@@ -1,6 +1,7 @@
-import { i18n } from '../hooks/useI18n.js';
+import { i18n } from '../hooks/useI18n';
+import type { AppActions, AppState } from '../types';
 
-export const renderBecomeSeller = (state, actions) => {
+export const renderBecomeSeller = (state: AppState, actions: AppActions): HTMLElement => {
   const { currentUser } = state;
   const { createStore } = actions;
   const container = document.createElement('div');
@@ -43,17 +44,21 @@ export const renderBecomeSeller = (state, actions) => {
   `;
 
   // Fix: Add type assertion to resolve 'onsubmit' property error.
-  card.querySelector<HTMLFormElement>('#store-form')!.onsubmit = (e) => {
-    e.preventDefault();
-    // Fix: Add type assertions to resolve 'value' property errors.
-    const storeName = (card.querySelector('#storeName') as HTMLInputElement).value;
-    const storeDescription = (card.querySelector('#storeDescription') as HTMLTextAreaElement).value;
-    if (!storeName || !storeDescription) {
-        alert(i18n.t('fill_all_fields'));
-        return;
-    }
-    createStore(storeName, storeDescription);
-  };
+  const storeForm = card.querySelector<HTMLFormElement>('#store-form');
+  if (storeForm) {
+    storeForm.onsubmit = (e) => {
+      e.preventDefault();
+      const storeNameInput = card.querySelector<HTMLInputElement>('#storeName');
+      const storeDescriptionInput = card.querySelector<HTMLTextAreaElement>('#storeDescription');
+      const storeName = storeNameInput?.value.trim() ?? '';
+      const storeDescription = storeDescriptionInput?.value.trim() ?? '';
+      if (!storeName || !storeDescription) {
+          alert(i18n.t('fill_all_fields'));
+          return;
+      }
+      createStore(storeName, storeDescription);
+    };
+  }
   
   container.append(card);
   return container;

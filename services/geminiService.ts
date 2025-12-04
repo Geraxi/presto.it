@@ -1,6 +1,23 @@
 
-import { GoogleGenAI, Modality, Type } from "@google/genai";
+import { GoogleGenAI, Modality } from "@google/genai";
 import type { ImageAnalysisResult, TextAnalysisResult } from '../types';
+
+type TextCapableResponse = {
+  text?: string;
+};
+
+type InlineImageResponse = {
+  candidates?: Array<{
+    content?: {
+      parts?: Array<{
+        inlineData?: {
+          data?: string;
+          mimeType?: string;
+        };
+      }>;
+    };
+  }>;
+};
 
 const API_KEY = process.env.API_KEY || process.env.GEMINI_API_KEY;
 
@@ -31,6 +48,26 @@ const fileToGenerativePart = (base64: string, mimeType: string) => {
   };
 };
 
+const cleanJsonResponse = (response: TextCapableResponse): string => {
+  const rawText = response.text?.replace(/```json|```/g, '').trim();
+  if (!rawText) {
+    throw new Error('AI response did not include text output.');
+  }
+  return rawText;
+};
+
+const extractInlineImageData = (response: InlineImageResponse): string => {
+  for (const candidate of response.candidates ?? []) {
+    for (const part of candidate.content?.parts ?? []) {
+      const data = part.inlineData?.data;
+      if (typeof data === 'string' && data.length > 0) {
+        return data;
+      }
+    }
+  }
+  throw new Error("No image data returned from AI.");
+};
+
 export const analyzeImageSafety = async (base64Image: string, mimeType: string): Promise<ImageAnalysisResult> => {
   if (!API_KEY) throw new Error("API Key is not configured.");
   try {
@@ -48,8 +85,8 @@ export const analyzeImageSafety = async (base64Image: string, mimeType: string):
        },
     });
 
-    const jsonText = response.text.replace(/```json|```/g, '').trim();
-    return JSON.parse(jsonText);
+    const jsonText = cleanJsonResponse(response);
+    return JSON.parse(jsonText) as ImageAnalysisResult;
   } catch (error) {
     console.error("Error analyzing image:", error);
     throw new Error("Failed to analyze image with AI.");
@@ -72,8 +109,8 @@ export const analyzeAdText = async (title: string, description: string): Promise
        },
     });
 
-    const jsonText = response.text.replace(/```json|```/g, '').trim();
-    return JSON.parse(jsonText);
+    const jsonText = cleanJsonResponse(response);
+    return JSON.parse(jsonText) as TextAnalysisResult;
   } catch (error) {
     console.error("Error analyzing text:", error);
     throw new Error("Failed to analyze text with AI.");
@@ -105,12 +142,8 @@ const editImage = async (base64Image: string, mimeType: string, prompt: string):
             },
         });
 
-        for (const part of response.candidates[0].content.parts) {
-            if (part.inlineData) {
-                return part.inlineData.data;
-            }
-        }
-        throw new Error("No image data returned from AI.");
+        const imageData = extractInlineImageData(response);
+        return imageData;
     } catch (error) {
         console.error("Error editing image:", error);
         throw new Error("Failed to edit image with AI.");

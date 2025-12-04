@@ -1,21 +1,22 @@
-import { I18N, CATEGORIES } from '../constants.js';
+import { I18N, CATEGORIES, LANGUAGES } from '../constants';
+import type { CategoryKey, Language } from '../types';
 
-let _language;
+let _language: Language = LANGUAGES[0];
 
-const t = (key) => {
+const t = (key: keyof typeof I18N) => {
   return I18N[key]?.[_language.code] || key;
 };
 
-const tCategory = (key) => {
+const tCategory = (key: CategoryKey) => {
   return CATEGORIES[key]?.[_language.code] || key;
 };
 
-const tContent = (content) => {
+const tContent = (content: Record<Language['code'], string>) => {
   if (!content) return '';
-  return content[_language.code] || content['it'] || '';
+  return content[_language.code] || content.it || '';
 };
 
-const formatPrice = (price) => {
+const formatPrice = (price: number) => {
   return new Intl.NumberFormat(_language.locale, {
     style: 'currency',
     currency: 'EUR',
@@ -23,7 +24,7 @@ const formatPrice = (price) => {
 };
 
 export const i18n = {
-  setLanguage: (lang) => {
+  setLanguage: (lang: Language) => {
     _language = lang;
   },
   get language() {

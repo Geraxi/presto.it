@@ -1,9 +1,10 @@
-import { i18n } from '../hooks/useI18n.js';
-import { renderAdCard } from './AdCard.js';
+import { i18n } from '../hooks/useI18n';
+import { renderAdCard } from './AdCard';
+import type { AppActions, AppState } from '../types';
 
 const PLACEHOLDER_IMG = '/images/placeholder.svg';
 
-export const renderManageStore = (state, actions) => {
+export const renderManageStore = (state: AppState, actions: AppActions): HTMLElement => {
   const { currentUser, stores, ads } = state;
   const { setView, updateStore } = actions;
 
@@ -20,9 +21,12 @@ export const renderManageStore = (state, actions) => {
         </div>
       </div>
     `;
-    container.querySelector<HTMLButtonElement>('#create-store-btn')!.onclick = () => {
-      setView({ name: 'become_seller' });
-    };
+    const createStoreBtn = container.querySelector<HTMLButtonElement>('#create-store-btn');
+    if (createStoreBtn) {
+      createStoreBtn.onclick = () => {
+        setView({ name: 'become_seller' });
+      };
+    }
     return container;
   }
 
@@ -36,9 +40,12 @@ export const renderManageStore = (state, actions) => {
         </div>
       </div>
     `;
-    container.querySelector<HTMLButtonElement>('#back-btn')!.onclick = () => {
-      setView({ name: 'home' });
-    };
+    const backBtn = container.querySelector<HTMLButtonElement>('#back-btn');
+    if (backBtn) {
+      backBtn.onclick = () => {
+        setView({ name: 'home' });
+      };
+    }
     return container;
   }
 
@@ -141,24 +148,35 @@ export const renderManageStore = (state, actions) => {
   `;
 
   // Handle form submission
-  card.querySelector<HTMLFormElement>('#store-edit-form')!.onsubmit = (e) => {
-    e.preventDefault();
-    const storeName = (card.querySelector('#edit-store-name') as HTMLInputElement).value;
-    const storeDescription = (card.querySelector('#edit-store-description') as HTMLTextAreaElement).value;
-    if (storeName && storeDescription) {
-      updateStore(store.id, storeName, storeDescription);
-      alert(i18n.t('store_updated_success'));
-    }
-  };
+  const storeEditForm = card.querySelector<HTMLFormElement>('#store-edit-form');
+  if (storeEditForm) {
+    storeEditForm.onsubmit = (e) => {
+      e.preventDefault();
+      const storeNameInput = card.querySelector<HTMLInputElement>('#edit-store-name');
+      const storeDescriptionInput = card.querySelector<HTMLTextAreaElement>('#edit-store-description');
+      const storeName = storeNameInput?.value.trim();
+      const storeDescription = storeDescriptionInput?.value.trim();
+      if (storeName && storeDescription) {
+        updateStore(store.id, storeName, storeDescription);
+        alert(i18n.t('store_updated_success'));
+      }
+    };
+  }
 
   // Handle buttons
-  card.querySelector<HTMLButtonElement>('#view-store-btn')!.onclick = () => {
-    setView({ name: 'store_detail', storeId: store.id });
-  };
+  const viewStoreBtn = card.querySelector<HTMLButtonElement>('#view-store-btn');
+  if (viewStoreBtn) {
+    viewStoreBtn.onclick = () => {
+      setView({ name: 'store_detail', storeId: store.id });
+    };
+  }
 
-  card.querySelector<HTMLButtonElement>('#view-listings-btn')!.onclick = () => {
-    setView({ name: 'my_listings' });
-  };
+  const viewListingsBtn = card.querySelector<HTMLButtonElement>('#view-listings-btn');
+  if (viewListingsBtn) {
+    viewListingsBtn.onclick = () => {
+      setView({ name: 'my_listings' });
+    };
+  }
 
   const addProductBtn = card.querySelector<HTMLButtonElement>('#add-product-btn');
   if (addProductBtn) {
@@ -169,10 +187,12 @@ export const renderManageStore = (state, actions) => {
 
   // Add products grid if there are products
   if (storeAds.length > 0) {
-    const productsGrid = card.querySelector('#store-products-grid')!;
-    storeAds.forEach(ad => {
-      productsGrid.appendChild(renderAdCard(ad, state, actions));
-    });
+    const productsGrid = card.querySelector<HTMLDivElement>('#store-products-grid');
+    if (productsGrid) {
+      storeAds.forEach(ad => {
+        productsGrid.appendChild(renderAdCard(ad, state, actions));
+      });
+    }
   }
 
   container.appendChild(card);

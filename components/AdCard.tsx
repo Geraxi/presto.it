@@ -1,10 +1,11 @@
-import { i18n } from '../hooks/useI18n.js';
-import { CategoryIcon } from './ui/Icons.js';
+import { i18n } from '../hooks/useI18n';
+import { CategoryIcon } from './ui/Icons';
+import type { Ad, AppActions, AppState } from '../types';
 
 const PLACEHOLDER_IMG = '/images/placeholder.svg';
 
 // Decide image purely from the title text
-const imageFromTitle = (titleObj) => {
+const imageFromTitle = (titleObj: Ad['title']) => {
   const title = i18n.tContent(titleObj).toLowerCase();
 
   if (title.includes('iphone')) return '/images/iphone-15-pro.png';
@@ -19,7 +20,7 @@ const imageFromTitle = (titleObj) => {
   return null;
 };
 
-export const renderAdCard = (ad, state, actions) => {
+export const renderAdCard = (ad: Ad, state: AppState, actions: AppActions): HTMLElement => {
   const { users } = state;
   const { setView, addToBasket } = actions;
   const seller = users.find(u => u.id === ad.userId);
@@ -77,26 +78,27 @@ export const renderAdCard = (ad, state, actions) => {
     </div>
   `;
 
-  card
-    .querySelector('#cat-icon-container')
-    .append(
+  const iconContainer = card.querySelector<HTMLSpanElement>('#cat-icon-container');
+  if (iconContainer) {
+    iconContainer.append(
       CategoryIcon({
         category: ad.category,
         className: 'h-6 w-6 text-secondary opacity-75 mt-1 flex-shrink-0',
       })
     );
+  }
 
   card.onclick = () => setView({ name: 'ad_detail', adId: ad.id });
 
   // Add to basket button
   if (ad.status === 'approved') {
-    const addToBasketBtn = card.querySelector(`#add-to-basket-${ad.id}`);
+    const addToBasketBtn = card.querySelector<HTMLButtonElement>(`#add-to-basket-${ad.id}`);
     if (addToBasketBtn) {
       addToBasketBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         addToBasket(ad.id);
         // Show feedback
-        const btn = e.target as HTMLButtonElement;
+        const btn = e.currentTarget as HTMLButtonElement;
         const originalText = btn.innerHTML;
         btn.innerHTML = `<i class="bi bi-check me-1"></i>${i18n.t('added')}`;
         btn.classList.remove('btn-primary');

@@ -1,9 +1,10 @@
-import { i18n } from '../hooks/useI18n.js';
-import { renderAdCard } from './AdCard.js';
+import { i18n } from '../hooks/useI18n';
+import { renderAdCard } from './AdCard';
+import type { AppActions, AppState } from '../types';
 
 const PLACEHOLDER_IMG = '/images/placeholder.svg';
 
-export const renderStoreDetail = (state, actions, storeId) => {
+export const renderStoreDetail = (state: AppState, actions: AppActions, storeId: number): HTMLElement => {
   const { stores, ads, currentUser } = state;
   const { setView } = actions;
   
@@ -19,7 +20,8 @@ export const renderStoreDetail = (state, actions, storeId) => {
         <button class="btn btn-primary mt-4" id="back-btn">${i18n.t('back_to_home')}</button>
       </div>`;
     // Fix: Add type assertion to resolve 'onclick' property error.
-    container.querySelector<HTMLButtonElement>('#back-btn')!.onclick = () => setView({ name: 'home' });
+    const backBtn = container.querySelector<HTMLButtonElement>('#back-btn');
+    backBtn && (backBtn.onclick = () => setView({ name: 'home' }));
     return container;
   }
   
@@ -90,9 +92,10 @@ export const renderStoreDetail = (state, actions, storeId) => {
   `;
   
   if (isOwner) {
-    header.querySelector<HTMLButtonElement>('#manage-store-btn')!.onclick = () => {
+    const manageStoreBtn = header.querySelector<HTMLButtonElement>('#manage-store-btn');
+    manageStoreBtn && (manageStoreBtn.onclick = () => {
       setView({ name: 'manage_store' });
-    };
+    });
   }
   
   container.appendChild(header);
@@ -120,9 +123,9 @@ export const renderStoreDetail = (state, actions, storeId) => {
         <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4" id="ads-${status}"></div>
       `;
       
-      const adGrid = section.querySelector(`#ads-${status}`)!;
+      const adGrid = section.querySelector<HTMLDivElement>(`#ads-${status}`);
       statusAds.forEach(ad => {
-        adGrid.appendChild(renderAdCard(ad, state, actions));
+        adGrid?.appendChild(renderAdCard(ad, state, actions));
       });
       
       productSection.appendChild(section);

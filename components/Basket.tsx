@@ -1,7 +1,8 @@
-import { i18n } from '../hooks/useI18n.js';
-import { PLACEHOLDER_IMG } from '../constants.js';
+import { i18n } from '../hooks/useI18n';
+import { PLACEHOLDER_IMG } from '../constants';
+import type { AppActions, AppState } from '../types';
 
-export const renderBasket = (state, actions) => {
+export const renderBasket = (state: AppState, actions: AppActions): HTMLElement => {
   const { basket, ads, users } = state;
   const { setView, removeFromBasket, updateBasketQuantity, clearBasket } = actions;
 
@@ -19,9 +20,12 @@ export const renderBasket = (state, actions) => {
         </button>
       </div>
     `;
-    container.querySelector('#continue-shopping-btn')!.onclick = () => {
-      setView({ name: 'home' });
-    };
+    const continueShoppingBtn = container.querySelector<HTMLButtonElement>('#continue-shopping-btn');
+    if (continueShoppingBtn) {
+      continueShoppingBtn.onclick = () => {
+        setView({ name: 'home' });
+      };
+    }
     return container;
   }
 
@@ -81,7 +85,7 @@ export const renderBasket = (state, actions) => {
   `;
 
   // Render basket items
-  const basketItemsContainer = container.querySelector('#basket-items')!;
+  const basketItemsContainer = container.querySelector<HTMLDivElement>('#basket-items');
   basketItems.forEach(({ ad, quantity, adId }) => {
     const itemDiv = document.createElement('div');
     itemDiv.className = 'd-flex gap-3 mb-4 pb-4 border-bottom';
@@ -120,37 +124,52 @@ export const renderBasket = (state, actions) => {
     `;
 
     // Quantity controls
-    itemDiv.querySelector(`#decrease-${adId}`)!.onclick = () => {
-      updateBasketQuantity(adId, Math.max(1, quantity - 1));
-    };
-    itemDiv.querySelector(`#increase-${adId}`)!.onclick = () => {
-      updateBasketQuantity(adId, quantity + 1);
-    };
+    const decreaseBtn = itemDiv.querySelector<HTMLButtonElement>(`#decrease-${adId}`);
+    if (decreaseBtn) {
+      decreaseBtn.onclick = () => {
+        updateBasketQuantity(adId, Math.max(1, quantity - 1));
+      };
+    }
+    const increaseBtn = itemDiv.querySelector<HTMLButtonElement>(`#increase-${adId}`);
+    if (increaseBtn) {
+      increaseBtn.onclick = () => {
+        updateBasketQuantity(adId, quantity + 1);
+      };
+    }
     const quantityInput = itemDiv.querySelector(`#quantity-${adId}`) as HTMLInputElement;
     quantityInput.onchange = () => {
       const newQuantity = parseInt(quantityInput.value) || 1;
       updateBasketQuantity(adId, newQuantity);
     };
-    itemDiv.querySelector(`#remove-${adId}`)!.onclick = () => {
-      if (confirm(i18n.t('confirm_remove_item'))) {
-        removeFromBasket(adId);
-      }
-    };
+    const removeBtn = itemDiv.querySelector<HTMLButtonElement>(`#remove-${adId}`);
+    if (removeBtn) {
+      removeBtn.onclick = () => {
+        if (confirm(i18n.t('confirm_remove_item'))) {
+          removeFromBasket(adId);
+        }
+      };
+    }
 
-    basketItemsContainer.appendChild(itemDiv);
+    basketItemsContainer?.appendChild(itemDiv);
   });
 
   // Checkout button
-  container.querySelector('#checkout-btn')!.onclick = () => {
-    setView({ name: 'checkout' });
-  };
+  const checkoutBtn = container.querySelector<HTMLButtonElement>('#checkout-btn');
+  if (checkoutBtn) {
+    checkoutBtn.onclick = () => {
+      setView({ name: 'checkout' });
+    };
+  }
 
   // Clear basket button
-  container.querySelector('#clear-basket-btn')!.onclick = () => {
-    if (confirm(i18n.t('confirm_clear_basket'))) {
-      clearBasket();
-    }
-  };
+  const clearBasketBtn = container.querySelector<HTMLButtonElement>('#clear-basket-btn');
+  if (clearBasketBtn) {
+    clearBasketBtn.onclick = () => {
+      if (confirm(i18n.t('confirm_clear_basket'))) {
+        clearBasket();
+      }
+    };
+  }
 
   return container;
 };

@@ -1,7 +1,8 @@
-import { i18n } from '../hooks/useI18n.js';
-import { CATEGORY_KEYS } from '../constants.js';
-import { censorImageFaces } from '../services/geminiService.js';
-import { Spinner } from './ui/Spinner.js';
+import { i18n } from '../hooks/useI18n';
+import { CATEGORY_KEYS } from '../constants';
+import { censorImageFaces } from '../services/geminiService';
+import { Spinner } from './ui/Spinner';
+import type { AppActions, AppState, CategoryKey, Store } from '../types';
 
 // Fix: Add types and improve error handling for file-to-base64 conversion.
 const fileToBase64 = (file: File): Promise<{ base64: string, mimeType: string }> =>
@@ -19,10 +20,10 @@ const fileToBase64 = (file: File): Promise<{ base64: string, mimeType: string }>
     reader.onerror = error => reject(error);
   });
 
-export const renderCreateAd = (state, actions) => {
+export const renderCreateAd = (state: AppState, actions: AppActions): HTMLElement => {
   const { currentUser, stores } = state;
   const { addAd, setView } = actions;
-  const userStore = currentUser?.storeId ? stores.find(s => s.id === currentUser.storeId) : null;
+  const userStore: Store | null = currentUser?.storeId ? stores.find(s => s.id === currentUser.storeId) ?? null : null;
   
   const container = document.createElement('div');
   container.className = 'container py-5';
@@ -165,7 +166,7 @@ export const renderCreateAd = (state, actions) => {
         title: (form.querySelector('#title') as HTMLInputElement).value,
         description: (form.querySelector('#description') as HTMLTextAreaElement).value,
         price: parseFloat((form.querySelector('#price') as HTMLInputElement).value),
-        category: (form.querySelector('#category') as HTMLSelectElement).value as any,
+        category: (form.querySelector('#category') as HTMLSelectElement).value as CategoryKey,
         images: processedImages,
         storeId: addToStore ? userStore.id : undefined
       });

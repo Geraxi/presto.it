@@ -1,6 +1,7 @@
-import { i18n } from '../hooks/useI18n.js';
+import { i18n } from '../hooks/useI18n';
+import type { AppActions, AppState } from '../types';
 
-export const renderRegisterView = (state, actions) => {
+export const renderRegisterView = (state: AppState, actions: AppActions): HTMLElement => {
   const { register, setView } = actions;
   const { users } = state;
   
@@ -29,31 +30,37 @@ export const renderRegisterView = (state, actions) => {
     </p>
   `;
 
-  const form = div.querySelector<HTMLFormElement>('#register-form')!;
-  form.onsubmit = (e) => {
-    e.preventDefault();
-    const name = (div.querySelector('#name') as HTMLInputElement).value;
-    const email = (div.querySelector('#email') as HTMLInputElement).value;
-    const password = (div.querySelector('#password') as HTMLInputElement).value;
-    const confirmPassword = (div.querySelector('#confirm-password') as HTMLInputElement).value;
-    const errorAlert = div.querySelector<HTMLDivElement>('#error-alert')!;
-    errorAlert.classList.add('d-none');
+  const form = div.querySelector<HTMLFormElement>('#register-form');
+  if (form) {
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const name = (div.querySelector('#name') as HTMLInputElement)?.value ?? '';
+      const email = (div.querySelector('#email') as HTMLInputElement)?.value ?? '';
+      const password = (div.querySelector('#password') as HTMLInputElement)?.value ?? '';
+      const confirmPassword = (div.querySelector('#confirm-password') as HTMLInputElement)?.value ?? '';
+      const errorAlert = div.querySelector<HTMLDivElement>('#error-alert');
+      if (!errorAlert) return;
+      errorAlert.classList.add('d-none');
 
-    if (password !== confirmPassword) {
-        errorAlert.textContent = i18n.t('passwords_no_match');
-        errorAlert.classList.remove('d-none');
-        return;
-    }
-    if (users.some(u => u.email === email)) {
-        errorAlert.textContent = i18n.t('email_exists');
-        errorAlert.classList.remove('d-none');
-        return;
-    }
+      if (password !== confirmPassword) {
+          errorAlert.textContent = i18n.t('passwords_no_match');
+          errorAlert.classList.remove('d-none');
+          return;
+      }
+      if (users.some(u => u.email === email)) {
+          errorAlert.textContent = i18n.t('email_exists');
+          errorAlert.classList.remove('d-none');
+          return;
+      }
 
-    register(name, email, password);
-  };
+      register(name, email, password);
+    };
+  }
   
-  div.querySelector<HTMLButtonElement>('#login-link')!.onclick = () => setView({ name: 'login' });
+  const loginLink = div.querySelector<HTMLButtonElement>('#login-link');
+  if (loginLink) {
+    loginLink.onclick = () => setView({ name: 'login' });
+  }
   
   return div;
 };

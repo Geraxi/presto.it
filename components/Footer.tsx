@@ -1,7 +1,8 @@
-import { i18n } from '../hooks/useI18n.js';
-import { LANGUAGES } from '../constants.js';
+import { i18n } from '../hooks/useI18n';
+import { LANGUAGES } from '../constants';
+import type { AppActions, AppState } from '../types';
 
-export const renderFooter = (state, actions) => {
+export const renderFooter = (_state: AppState, actions: AppActions): HTMLElement => {
   const { setView, setLanguage } = actions;
   const footer = document.createElement('footer');
   footer.className = 'bg-light text-dark text-opacity-75';

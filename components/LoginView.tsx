@@ -1,6 +1,7 @@
-import { i18n } from '../hooks/useI18n.js';
+import { i18n } from '../hooks/useI18n';
+import type { AppActions, AppState } from '../types';
 
-export const renderLoginView = (state, actions) => {
+export const renderLoginView = (_state: AppState, actions: AppActions): HTMLElement => {
   const { login, setView } = actions;
   const div = document.createElement('div');
   div.className = 'container text-center py-5';
@@ -21,20 +22,29 @@ export const renderLoginView = (state, actions) => {
     </p>
   `;
   
-  const form = div.querySelector<HTMLFormElement>('#login-form')!;
-  form.onsubmit = (e) => {
-      e.preventDefault();
-      const email = (div.querySelector('#email') as HTMLInputElement).value;
-      const password = (div.querySelector('#password') as HTMLInputElement).value;
-      const success = login(email, password);
-      if (!success) {
-          const errorAlert = div.querySelector<HTMLDivElement>('#error-alert')!;
-          errorAlert.textContent = i18n.t('login_failed');
-          errorAlert.classList.remove('d-none');
-      }
-  };
+  const form = div.querySelector<HTMLFormElement>('#login-form');
+  if (form) {
+    form.onsubmit = (e) => {
+        e.preventDefault();
+        const emailInput = div.querySelector<HTMLInputElement>('#email');
+        const passwordInput = div.querySelector<HTMLInputElement>('#password');
+        const email = emailInput?.value ?? '';
+        const password = passwordInput?.value ?? '';
+        const success = login(email, password);
+        if (!success) {
+            const errorAlert = div.querySelector<HTMLDivElement>('#error-alert');
+            if (errorAlert) {
+              errorAlert.textContent = i18n.t('login_failed');
+              errorAlert.classList.remove('d-none');
+            }
+        }
+    };
+  }
 
-  div.querySelector<HTMLButtonElement>('#register-link')!.onclick = () => setView({ name: 'register' });
+  const registerLink = div.querySelector<HTMLButtonElement>('#register-link');
+  if (registerLink) {
+    registerLink.onclick = () => setView({ name: 'register' });
+  }
   
   return div;
 };
