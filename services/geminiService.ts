@@ -1,11 +1,20 @@
 
-import { GoogleGenAI, Modality, Type } from "@google/genai";
-import type { ImageAnalysisResult, TextAnalysisResult } from '../types';
+import { GoogleGenAI, Modality } from "@google/genai";
+import type { ImageAnalysisResult, TextAnalysisResult } from '../types.js';
 
-const API_KEY = process.env.API_KEY || process.env.GEMINI_API_KEY;
+const processEnv = typeof process !== 'undefined' ? process.env : undefined;
+const API_KEY =
+  import.meta.env?.GEMINI_API_KEY ||
+  import.meta.env?.VITE_GEMINI_API_KEY ||
+  import.meta.env?.API_KEY ||
+  processEnv?.GEMINI_API_KEY ||
+  processEnv?.API_KEY ||
+  '';
+
+const isLocalhost = typeof window !== 'undefined' && window.location.hostname === 'localhost';
 
 // Only log warning in development mode
-if (!API_KEY && (import.meta.env.DEV || window.location.hostname === 'localhost')) {
+if (!API_KEY && ((import.meta.env?.DEV ?? false) || isLocalhost)) {
   console.info("ℹ️ API_KEY not set. AI features (image analysis, text moderation) will be disabled.");
 }
 
@@ -22,13 +31,41 @@ const getAI = (): GoogleGenAI => {
   return ai;
 };
 
-const fileToGenerativePart = (base64: string, mimeType: string) => {
-  return {
-    inlineData: {
-      data: base64,
-      mimeType,
-    },
-  };
+const fileToGenerativePart = (base64: string, mimeType: string) => ({
+  inlineData: {
+    data: base64,
+    mimeType,
+  },
+});
+
+const extractResponseText = (response: unknown): string => {
+  if (!response || typeof response !== 'object') return '';
+  const candidate = response as { text?: string | (() => string) };
+  if (typeof candidate.text === 'function') {
+    return candidate.text();
+  }
+  if (typeof candidate.text === 'string') {
+    return candidate.text;
+  }
+  return '';
+};
+
+type InlineDataPart = { inlineData?: { data?: string } };
+type Candidate = { content?: { parts?: InlineDataPart[] } };
+
+const extractImageData = (response: unknown): string | null => {
+  if (!response || typeof response !== 'object') return null;
+  const candidates = (response as { candidates?: Candidate[] }).candidates ?? [];
+  for (const candidate of candidates) {
+    const parts = candidate.content?.parts ?? [];
+    for (const part of parts) {
+      const data = part.inlineData?.data;
+      if (typeof data === 'string' && data.trim().length > 0) {
+        return data;
+      }
+    }
+  }
+  return null;
 };
 
 export const analyzeImageSafety = async (base64Image: string, mimeType: string): Promise<ImageAnalysisResult> => {
@@ -48,7 +85,10 @@ export const analyzeImageSafety = async (base64Image: string, mimeType: string):
        },
     });
 
-    const jsonText = response.text.replace(/```json|```/g, '').trim();
+    const jsonText = extractResponseText(response).replace(/```json|```/g, '').trim();
+    if (!jsonText) {
+      throw new Error("Empty response from AI.");
+    }
     return JSON.parse(jsonText);
   } catch (error) {
     console.error("Error analyzing image:", error);
@@ -72,7 +112,10 @@ export const analyzeAdText = async (title: string, description: string): Promise
        },
     });
 
-    const jsonText = response.text.replace(/```json|```/g, '').trim();
+    const jsonText = extractResponseText(response).replace(/```json|```/g, '').trim();
+    if (!jsonText) {
+      throw new Error("Empty response from AI.");
+    }
     return JSON.parse(jsonText);
   } catch (error) {
     console.error("Error analyzing text:", error);
@@ -82,39 +125,38 @@ export const analyzeAdText = async (title: string, description: string): Promise
 
 
 const editImage = async (base64Image: string, mimeType: string, prompt: string): Promise<string> => {
-    if (!API_KEY) throw new Error("API Key is not configured.");
-    try {
-         const aiInstance = getAI();
-         const response = await aiInstance.models.generateContent({
-            model: 'gemini-2.5-flash-image',
-            contents: {
-                parts: [
-                    {
-                        inlineData: {
-                            data: base64Image,
-                            mimeType: mimeType,
-                        },
-                    },
-                    {
-                        text: prompt,
-                    },
-                ],
+  if (!API_KEY) throw new Error("API Key is not configured.");
+  try {
+    const aiInstance = getAI();
+    const response = await aiInstance.models.generateContent({
+      model: 'gemini-2.5-flash-image',
+      contents: {
+        parts: [
+          {
+            inlineData: {
+              data: base64Image,
+              mimeType,
             },
-            config: {
-                responseModalities: [Modality.IMAGE],
-            },
-        });
+          },
+          {
+            text: prompt,
+          },
+        ],
+      },
+      config: {
+        responseModalities: [Modality.IMAGE],
+      },
+    });
 
-        for (const part of response.candidates[0].content.parts) {
-            if (part.inlineData) {
-                return part.inlineData.data;
-            }
-        }
-        throw new Error("No image data returned from AI.");
-    } catch (error) {
-        console.error("Error editing image:", error);
-        throw new Error("Failed to edit image with AI.");
+    const editedImage = extractImageData(response);
+    if (!editedImage) {
+      throw new Error("No image data returned from AI.");
     }
+    return editedImage;
+  } catch (error) {
+    console.error("Error editing image:", error);
+    throw new Error("Failed to edit image with AI.");
+  }
 };
 
 export const censorImageFaces = (base64Image: string, mimeType: string): Promise<string> => {

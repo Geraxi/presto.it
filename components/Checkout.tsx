@@ -1,6 +1,7 @@
 import { i18n } from '../hooks/useI18n.js';
+import type { AppState, AppActions } from '../appTypes.js';
 
-export const renderCheckout = (state, actions) => {
+export const renderCheckout = (state: AppState, actions: AppActions): HTMLElement => {
   const { basket, ads, currentUser } = state;
   const { setView, checkout } = actions;
 
@@ -16,7 +17,7 @@ export const renderCheckout = (state, actions) => {
         <button class="btn btn-primary btn-lg" id="login-btn">${i18n.t('login')}</button>
       </div>
     `;
-    container.querySelector('#login-btn')!.onclick = () => {
+    container.querySelector<HTMLButtonElement>('#login-btn')!.onclick = () => {
       // Store that we want to return to checkout after login
       sessionStorage.setItem('returnToCheckout', 'true');
       actions.openLogin();
@@ -31,7 +32,7 @@ export const renderCheckout = (state, actions) => {
         <button class="btn btn-primary" id="continue-shopping-btn">${i18n.t('continue_shopping')}</button>
       </div>
     `;
-    container.querySelector('#continue-shopping-btn')!.onclick = () => {
+    container.querySelector<HTMLButtonElement>('#continue-shopping-btn')!.onclick = () => {
       setView({ name: 'home' });
     };
     return container;
@@ -145,7 +146,7 @@ export const renderCheckout = (state, actions) => {
   `;
 
   // Render order items
-  const orderItemsList = container.querySelector('#order-items-list')!;
+  const orderItemsList = container.querySelector<HTMLDivElement>('#order-items-list')!;
   basketItems.forEach(({ ad, quantity }) => {
     const itemDiv = document.createElement('div');
     itemDiv.className = 'd-flex justify-content-between align-items-center mb-3 pb-3 border-bottom';
@@ -160,13 +161,13 @@ export const renderCheckout = (state, actions) => {
   });
 
   // Complete order button
-  container.querySelector('#complete-order-btn')!.onclick = () => {
+  container.querySelector<HTMLButtonElement>('#complete-order-btn')!.onclick = () => {
     const selectedPayment = (container.querySelector('input[name="paymentMethod"]:checked') as HTMLInputElement)?.value || 'card';
     checkout(selectedPayment);
   };
 
   // Back to basket button
-  container.querySelector('#back-to-basket-btn')!.onclick = () => {
+  container.querySelector<HTMLButtonElement>('#back-to-basket-btn')!.onclick = () => {
     setView({ name: 'basket' });
   };
 

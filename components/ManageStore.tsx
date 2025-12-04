@@ -1,9 +1,10 @@
 import { i18n } from '../hooks/useI18n.js';
 import { renderAdCard } from './AdCard.js';
+import type { AppState, AppActions } from '../appTypes.js';
 
 const PLACEHOLDER_IMG = '/images/placeholder.svg';
 
-export const renderManageStore = (state, actions) => {
+export const renderManageStore = (state: AppState, actions: AppActions): HTMLElement => {
   const { currentUser, stores, ads } = state;
   const { setView, updateStore } = actions;
 
@@ -141,7 +142,7 @@ export const renderManageStore = (state, actions) => {
   `;
 
   // Handle form submission
-  card.querySelector<HTMLFormElement>('#store-edit-form')!.onsubmit = (e) => {
+  card.querySelector<HTMLFormElement>('#store-edit-form')!.onsubmit = (e: SubmitEvent) => {
     e.preventDefault();
     const storeName = (card.querySelector('#edit-store-name') as HTMLInputElement).value;
     const storeDescription = (card.querySelector('#edit-store-description') as HTMLTextAreaElement).value;
@@ -169,7 +170,7 @@ export const renderManageStore = (state, actions) => {
 
   // Add products grid if there are products
   if (storeAds.length > 0) {
-    const productsGrid = card.querySelector('#store-products-grid')!;
+    const productsGrid = card.querySelector<HTMLDivElement>('#store-products-grid')!;
     storeAds.forEach(ad => {
       productsGrid.appendChild(renderAdCard(ad, state, actions));
     });

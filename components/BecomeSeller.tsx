@@ -1,6 +1,7 @@
 import { i18n } from '../hooks/useI18n.js';
+import type { AppState, AppActions } from '../appTypes.js';
 
-export const renderBecomeSeller = (state, actions) => {
+export const renderBecomeSeller = (state: AppState, actions: AppActions): HTMLElement => {
   const { currentUser } = state;
   const { createStore } = actions;
   const container = document.createElement('div');

@@ -1,9 +1,10 @@
 import { i18n } from '../hooks/useI18n.js';
 import { renderAdCard } from './AdCard.js';
+import type { AppState, AppActions } from '../appTypes.js';
 
 const PLACEHOLDER_IMG = '/images/placeholder.svg';
 
-export const renderStoreDetail = (state, actions, storeId) => {
+export const renderStoreDetail = (state: AppState, actions: AppActions, storeId: number): HTMLElement => {
   const { stores, ads, currentUser } = state;
   const { setView } = actions;
   
@@ -120,7 +121,7 @@ export const renderStoreDetail = (state, actions, storeId) => {
         <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4" id="ads-${status}"></div>
       `;
       
-      const adGrid = section.querySelector(`#ads-${status}`)!;
+      const adGrid = section.querySelector<HTMLDivElement>(`#ads-${status}`)!;
       statusAds.forEach(ad => {
         adGrid.appendChild(renderAdCard(ad, state, actions));
       });

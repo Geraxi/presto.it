@@ -1,6 +1,7 @@
 import { i18n } from '../hooks/useI18n.js';
 import { renderAdCard } from './AdCard.js';
 import type { AdStatus } from '../types.js';
+import type { AppState, AppActions } from '../appTypes.js';
 
 // Helper to ensure Bootstrap is ready before use. It polls for the Modal
 // component to become available, providing a robust way to handle script loading delays.
@@ -33,9 +34,9 @@ const onBootstrapReady = (callback: () => void) => {
   }, 50);
 };
 
-export const renderProfileView = (state, actions) => {
+export const renderProfileView = (state: AppState, actions: AppActions): HTMLElement => {
     const { currentUser, ads, view } = state;
-    const { setView, logout } = actions;
+    const { setView, logout, deleteAccount } = actions;
 
     const container = document.createElement('div');
     container.className = 'container py-5';
@@ -142,7 +143,7 @@ export const renderProfileView = (state, actions) => {
             const modal = new window.bootstrap.Modal(modalEl);
 
             modalEl.querySelector<HTMLButtonElement>('#confirm-delete-btn')!.onclick = () => {
-                actions.deleteAccount();
+                deleteAccount();
                 modal.hide();
             };
 
